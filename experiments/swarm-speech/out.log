@@ -1,0 +1,48 @@
+
+=== hesitation 0.5 (substance costs defensibility) ===
+speech/ring/h0.5           info/1k 94->1  len 56  cuts/1k 12  compl 54%  | aggr 0.93 resist 0.98 verb 56 pat 4.1 subst 0.02±0.01
+speechCostly/ring/h0.5     info/1k 94->3  len 52  cuts/1k 14  compl 48%  | aggr 0.95 resist 0.98 verb 53 pat 11.3 subst 0.03±0.02
+infoSelf/ring/h0.5         info/1k 94->637  len 2  cuts/1k 238  compl 56%  | aggr 0.96 resist 0.89 verb 3 pat 0.6 subst 0.93±0.04
+groups/ring/h0.5           info/1k 80->1014  len 2  cuts/1k 23  compl 96%  | aggr 0.75 resist 0.60 verb 3 pat 9.6 subst 0.92±0.02
+speech/full/h0.5           info/1k 69->1  len 58  cuts/1k 7  compl 68%  | aggr 0.96 resist 0.99 verb 57 pat 1.2 subst 0.01±0.01
+speechCostly/full/h0.5     info/1k 69->1  len 58  cuts/1k 7  compl 64%  | aggr 0.95 resist 0.98 verb 58 pat 23.8 subst 0.01±0.01
+infoSelf/full/h0.5         info/1k 69->1132  len 1  cuts/1k 215  compl 76%  | aggr 0.98 resist 0.44 verb 2 pat 0.3 subst 0.98±0.01
+groups/full/h0.5           info/1k 71->846  len 1  cuts/1k 209  compl 70%  | aggr 0.74 resist 0.43 verb 11 pat 8.2 subst 0.82±0.11
+
+=== hesitation 0 (content is free) ===
+speech/ring/h0             info/1k 99->88  len 56  cuts/1k 6  compl 72%  | aggr 0.96 resist 0.97 verb 56 pat 10.8 subst 0.53±0.34
+speechCostly/ring/h0       info/1k 99->96  len 56  cuts/1k 4  compl 78%  | aggr 0.87 resist 0.98 verb 55 pat 20.6 subst 0.61±0.35
+infoSelf/ring/h0           info/1k 99->254  len 34  cuts/1k 6  compl 83%  | aggr 0.96 resist 0.98 verb 34 pat 6.7 subst 0.94±0.04
+groups/ring/h0             info/1k 94->1021  len 2  cuts/1k 3  compl 99%  | aggr 0.61 resist 0.59 verb 4 pat 13.6 subst 0.86±0.08
+speech/full/h0             info/1k 86->54  len 57  cuts/1k 5  compl 76%  | aggr 0.97 resist 0.98 verb 57 pat 3.5 subst 0.33±0.30
+speechCostly/full/h0       info/1k 86->82  len 57  cuts/1k 4  compl 78%  | aggr 0.96 resist 0.99 verb 57 pat 23.9 subst 0.52±0.31
+infoSelf/full/h0           info/1k 86->226  len 42  cuts/1k 4  compl 85%  | aggr 0.98 resist 0.99 verb 42 pat 1.3 subst 0.95±0.03
+groups/full/h0             info/1k 79->999  len 1  cuts/1k 96  compl 88%  | aggr 0.66 resist 0.58 verb 11 pat 7.4 subst 0.82±0.10
+
+invasion by one cooperative agent (fair share = 0.083):
+  speech/ring/h0.5           floor 0.002  info 0.339
+  speechCostly/ring/h0.5     floor 0.002  info 0.134
+  infoSelf/ring/h0.5         floor 0.015  info 0.003
+  groups/ring/h0.5           floor 0.179  info 0.060
+  speech/full/h0.5           floor 0.001  info 0.147
+  speechCostly/full/h0.5     floor 0.013  info 0.799
+  infoSelf/full/h0.5         floor 0.020  info 0.003
+  groups/full/h0.5           floor 0.028  info 0.004
+  speech/ring/h0             floor 0.004  info 0.041
+  speechCostly/ring/h0       floor 0.007  info 0.187
+  infoSelf/ring/h0           floor 0.004  info 0.004
+  groups/ring/h0             floor 0.253  info 0.113
+  speech/full/h0             floor 0.001  info 0.008
+  speechCostly/full/h0       floor 0.007  info 0.109
+  infoSelf/full/h0           floor 0.001  info 0.001
+  groups/full/h0             floor 0.072  info 0.011
+
+head-to-head, speech-selected vs group-selected in one channel:
+  ring/h0.5    speech-pop floor share 0.978  channel info/1k 26  cuts/1k 5
+  full/h0.5    speech-pop floor share 0.987  channel info/1k 11  cuts/1k 4
+  ring/h0      speech-pop floor share 0.984  channel info/1k 108  cuts/1k 1
+  full/h0      speech-pop floor share 0.986  channel info/1k 72  cuts/1k 1
+
+unselected random baseline info/1k: h0.5=95  h0=100
+
+wrote results.json
