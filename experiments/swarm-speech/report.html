@@ -1,0 +1,738 @@
+<title>The Filibuster Attractor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ground:#F5F6F8; --surface:#FFFFFF; --sunken:#EDEFF3;
+    --ink:#14171C; --ink-2:#4B5361; --ink-3:#7B8492;
+    --rule:#DFE3E8; --rule-2:#EBEEF1;
+    --s1:#3A6EA5; --s2:#C0492B; --s3:#00897A; --s4:#AE8508;
+    --grid:#E4E7EC; --tip-bg:#14171C; --tip-ink:#F5F6F8;
+    --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+    --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#111418; --surface:#181C21; --sunken:#1E232A;
+      --ink:#E7EAEE; --ink-2:#A2ABB8; --ink-3:#737D8A;
+      --rule:#272D35; --rule-2:#20252C;
+      --s1:#4E86C4; --s2:#D9603E; --s3:#0E9E88; --s4:#A87F10;
+      --grid:#242A32; --tip-bg:#E7EAEE; --tip-ink:#111418;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#111418; --surface:#181C21; --sunken:#1E232A;
+    --ink:#E7EAEE; --ink-2:#A2ABB8; --ink-3:#737D8A;
+    --rule:#272D35; --rule-2:#20252C;
+    --s1:#4E86C4; --s2:#D9603E; --s3:#0E9E88; --s4:#A87F10;
+    --grid:#242A32; --tip-bg:#E7EAEE; --tip-ink:#111418;
+  }
+
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:var(--body); font-size:1.0625rem; line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .frame { max-width:1000px; margin:0 auto; padding:0 28px 96px; }
+  .measure { max-width:65ch; }
+  p { margin:0 0 1.1em; }
+  a { color:inherit; }
+  strong { font-weight:600; }
+  code, .num { font-family:var(--mono); font-size:0.9em; font-variant-numeric:tabular-nums; }
+
+  /* ---- masthead ---- */
+  header.top { padding:72px 0 0; }
+  .eyebrow {
+    font-family:var(--mono); font-size:0.6875rem; font-weight:500;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3);
+    margin:0 0 22px;
+  }
+  h1 {
+    font-family:var(--display); font-weight:800; font-size:clamp(2.6rem,6.2vw,4.5rem);
+    line-height:0.98; letter-spacing:-0.03em; margin:0 0 24px; text-wrap:balance;
+    max-width:20ch;
+  }
+  .standfirst {
+    font-size:1.3125rem; line-height:1.5; color:var(--ink-2); max-width:56ch;
+    margin:0 0 8px;
+  }
+  .byline {
+    font-family:var(--mono); font-size:0.75rem; color:var(--ink-3);
+    border-top:1px solid var(--rule); margin-top:40px; padding-top:14px;
+    display:flex; flex-wrap:wrap; gap:8px 28px;
+  }
+
+  /* ---- sections ---- */
+  section { margin-top:76px; }
+  h2 {
+    font-family:var(--display); font-weight:700; font-size:clamp(1.6rem,3.2vw,2.15rem);
+    line-height:1.1; letter-spacing:-0.02em; margin:0 0 18px; text-wrap:balance;
+    max-width:30ch;
+  }
+  h3 {
+    font-family:var(--display); font-weight:600; font-size:1.0625rem;
+    letter-spacing:-0.005em; margin:0 0 6px;
+  }
+  .sec-label {
+    font-family:var(--mono); font-size:0.6875rem; font-weight:500;
+    letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3);
+    display:flex; align-items:center; gap:12px; margin:0 0 20px;
+  }
+  .sec-label::after { content:""; flex:1; height:1px; background:var(--rule); }
+
+  /* ---- pull statistic ---- */
+  .pull {
+    display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    margin:36px 0 40px; padding:0; list-style:none;
+  }
+  .pull li { border-top:2px solid var(--ink); padding-top:14px; }
+  .pull .v {
+    font-family:var(--display); font-weight:700; font-size:2.45rem; line-height:1;
+    letter-spacing:-0.03em; font-variant-numeric:tabular-nums; display:block;
+    margin-bottom:8px;
+  }
+  .pull .v small { font-size:0.44em; font-weight:600; letter-spacing:0; }
+  .pull .k { font-size:0.9375rem; color:var(--ink-2); line-height:1.42; }
+
+  /* ---- figures ---- */
+  figure { margin:44px 0; }
+  .fig-head { margin-bottom:16px; max-width:62ch; }
+  .fig-head .t {
+    font-family:var(--display); font-weight:600; font-size:1.0625rem;
+    letter-spacing:-0.005em; margin:0 0 4px;
+  }
+  .fig-head .s { font-size:0.9375rem; color:var(--ink-2); margin:0; line-height:1.45; }
+  .plot {
+    position:relative; background:var(--surface); border:1px solid var(--rule);
+    border-radius:3px; padding:18px 20px 12px;
+  }
+  .plot.wide { overflow-x:auto; }
+  svg { display:block; width:100%; height:auto; }
+  svg text { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  svg text.val { paint-order:stroke; stroke:var(--surface); stroke-width:3px;
+                 stroke-linejoin:round; }
+  .legend {
+    display:flex; flex-wrap:wrap; gap:8px 22px; margin:0 0 14px;
+    font-family:var(--mono); font-size:0.75rem; color:var(--ink-2);
+  }
+  .legend span { display:inline-flex; align-items:center; gap:7px; }
+  .legend i { width:11px; height:11px; border-radius:2px; flex:none; }
+  figcaption {
+    font-size:0.875rem; color:var(--ink-3); line-height:1.5; margin-top:12px;
+    max-width:68ch;
+  }
+  .tip {
+    position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+    background:var(--tip-bg); color:var(--tip-ink); border-radius:3px;
+    padding:8px 11px; font-family:var(--mono); font-size:0.7rem; line-height:1.55;
+    white-space:nowrap; z-index:5; transform:translate(-50%,-118%);
+    box-shadow:0 4px 14px rgba(0,0,0,.16);
+  }
+  .tip b { font-weight:600; }
+
+  /* ---- small multiples ---- */
+  .grid-2 { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media (max-width:660px) { .grid-2 { grid-template-columns:1fr; } }
+
+  /* ---- table ---- */
+  details {
+    margin-top:14px; border-top:1px solid var(--rule); padding-top:12px;
+  }
+  summary {
+    font-family:var(--mono); font-size:0.6875rem; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--ink-3); cursor:pointer;
+  }
+  summary:focus-visible, a:focus-visible { outline:2px solid var(--s1); outline-offset:3px; }
+  table { border-collapse:collapse; width:100%; margin-top:14px; font-size:0.8125rem; }
+  th, td {
+    text-align:right; padding:7px 10px; border-bottom:1px solid var(--rule-2);
+    font-family:var(--mono); font-variant-numeric:tabular-nums; color:var(--ink-2);
+  }
+  th { color:var(--ink-3); font-weight:500; font-size:0.6875rem;
+       letter-spacing:0.06em; text-transform:uppercase; }
+  th:first-child, td:first-child { text-align:left; font-family:var(--body); font-size:0.9375rem; color:var(--ink); }
+  .tbl-wrap { overflow-x:auto; }
+
+  /* ---- notes / callout ---- */
+  .callout {
+    border-left:2px solid var(--s2); padding:2px 0 2px 20px; margin:32px 0;
+    max-width:62ch;
+  }
+  .callout p:last-child { margin-bottom:0; }
+  .phases { display:grid; gap:28px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); margin:34px 0 8px; }
+  .phase { border-top:1px solid var(--rule); padding-top:16px; }
+  .phase .n {
+    font-family:var(--mono); font-size:0.6875rem; letter-spacing:0.1em;
+    color:var(--ink-3); display:block; margin-bottom:10px;
+  }
+  .phase p { font-size:0.9688rem; margin:0; color:var(--ink-2); }
+  footer {
+    margin-top:88px; border-top:1px solid var(--rule); padding-top:20px;
+    font-family:var(--mono); font-size:0.75rem; color:var(--ink-3); line-height:1.7;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration:0s !important; transition-duration:0s !important; }
+  }
+</style>
+
+<div class="frame">
+<header class="top">
+  <p class="eyebrow">Agent-based simulation &middot; 300 generations &middot; 5 seeds</p>
+  <h1>The&nbsp;filibuster attractor</h1>
+  <p class="standfirst">A swarm of speaking agents shares one channel. Any of them can cut off a
+  neighbour mid-sentence. Each generation, whoever held the floor longest gets copied. Here is
+  what that optimizes.</p>
+  <div class="byline">
+    <span>12 agents &middot; one floor &middot; two topologies</span>
+    <span>4 selection regimes</span>
+    <span>Seeded, dependency-free — <code>node run.mjs</code></span>
+  </div>
+</header>
+
+<section>
+  <p class="sec-label">The result</p>
+  <h2>It doesn&rsquo;t optimize. It can&rsquo;t.</h2>
+  <div class="measure">
+    <p>Floor time is zero-sum. Someone is always talking, so the mean share of the floor is
+    pinned at exactly <span class="num">1/n</span> &mdash; <span class="num">0.0833</span> for
+    twelve agents &mdash; at generation 0 and at generation 300, unchanged to four decimal
+    places. Selection cannot raise the quantity it is selecting on. It can only redistribute it,
+    and charge the swarm for the privilege.</p>
+    <p>What does change over those 300 generations is everything that wasn&rsquo;t being
+    measured. It goes one direction.</p>
+  </div>
+
+  <ul class="pull">
+    <li><span class="v">1.4<small>%</small></span>
+      <span class="k">of its starting throughput left after 300 generations of optimization</span></li>
+    <li><span class="v">70<small>&times;</small></span>
+      <span class="k">worse at communicating than an unselected random population</span></li>
+    <li><span class="v">12</span>
+      <span class="k">interruptions per 1000 ticks at the end &mdash; fewer than at the start</span></li>
+  </ul>
+
+  <figure>
+    <div class="fig-head">
+      <p class="t">The measured quantity, and the one that pays for it</p>
+      <p class="s">Both indexed to generation 0 = 100, so they share one axis. Floor-time
+      selection, ring topology.</p>
+    </div>
+    <div class="plot" id="p-hero"></div>
+    <figcaption>The flat line is the fitness function. Nothing a swarm can evolve will lift it:
+    every tick one agent gains is a tick another loses. The falling line is what the channel
+    actually delivers &mdash; information that reached a listener, per 1000 ticks &mdash; ending
+    at 1.35% of where it began.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <p class="sec-label">Mechanism</p>
+  <h2>Two phases, and the second one is the surprise</h2>
+  <div class="measure">
+    <p>The obvious prediction is an arms race: everyone learns to interrupt, nobody finishes a
+    sentence, the channel dissolves into fragments. That is exactly what happens &mdash; for
+    about ten generations. Then it reverses, because being loud turns out to be a worse
+    investment than being uninterruptible.</p>
+  </div>
+  <div class="phases">
+    <div class="phase">
+      <span class="n">Phase 1 &middot; gen 0&ndash;12</span>
+      <h3>The arms race</h3>
+      <p>Interruptions climb from 52 to 230 per 1000 ticks. Everyone learns to cut everyone.
+      Throughput has already more than halved by generation 10.</p>
+    </div>
+    <div class="phase">
+      <span class="n">Phase 2 &middot; gen 12&ndash;300</span>
+      <h3>The armour</h3>
+      <p>Resistance climbs 0.50 &rarr; 0.98 and utterance length runs to the cap. Interruptions
+      fall back to 12 per 1000 ticks &mdash; below where they started. The mechanism deletes
+      itself.</p>
+    </div>
+  </div>
+
+  <figure>
+    <div class="fig-head">
+      <p class="t">Four traces from the same run</p>
+      <p class="s">Population means across 5 seeds. Each panel has its own vertical scale;
+      the horizontal axis is generations, 0&ndash;300, throughout.</p>
+    </div>
+    <div class="grid-2" id="p-small"></div>
+    <figcaption>Interruption spikes, then dies. Armour and length saturate at their ceilings.
+    Substance &mdash; the information density of what agents actually say &mdash; is traded away
+    to nothing, because nothing in the fitness function was ever looking at it.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <p><strong>The premise eats itself.</strong> Rewarding floor time does not produce a fast,
+    interrupt-driven swarm. It produces twelve agents delivering maximally long, maximally
+    armoured monologues that nobody can break into &mdash; and genetic diversity falls five-fold
+    on the way there, from 0.273 to 0.055. A monoculture of filibusterers.</p>
+  </div>
+</section>
+
+<section>
+  <p class="sec-label">Counterfactual</p>
+  <h2>The same interruptions, a different scoreboard</h2>
+  <div class="measure">
+    <p>Nothing about cutting each other off is the problem. Keep the mechanism identical and
+    change only what gets rewarded, and the channel comes back by three orders of magnitude.</p>
+  </div>
+
+  <figure>
+    <div class="fig-head">
+      <p class="t">Final channel throughput by what was selected for</p>
+      <p class="s">Information delivered per 1000 ticks after 300 generations. Logarithmic
+      scale &mdash; the range spans 780&times;.</p>
+    </div>
+    <div class="plot" id="p-regime"></div>
+    <figcaption>Dashed line: an unselected random population, at 94.9. Only the two regimes that
+    reward delivered information beat doing nothing at all. Charging agents for each interruption
+    attempt does not rescue floor-time selection &mdash; patience evolves to 24.6 of a possible
+    25, agents learn never to interrupt, and it converts filibustering into polite
+    filibustering.</figcaption>
+  </figure>
+
+  <div class="measure">
+    <p><strong>Interruption is useful precisely when it isn&rsquo;t the prize.</strong> Under
+    self-information selection, utterances evolve <em>down</em> to three ticks and interruptions
+    rise to 238 per 1000 &mdash; constant cutting off, and 490&times; the throughput of the
+    floor-time regime. The pressure to finish before you get cut selects for brevity. That is
+    the working version of this idea: interruption as a deadline, not as a scoreboard.</p>
+  </div>
+
+  <details>
+    <summary>Final state, all four regimes (ring topology)</summary>
+    <div class="tbl-wrap"><table id="t-final"></table></div>
+  </details>
+</section>
+
+<section>
+  <p class="sec-label">Invasion test</p>
+  <h2>The one agent worth hearing is the one that can&rsquo;t get in</h2>
+  <div class="measure">
+    <p>Drop a single cooperative agent into an evolved population of twelve &mdash; it makes a
+    compact, high-substance point and lets others finish. Its fair share of the floor would be
+    8.3%.</p>
+  </div>
+
+  <figure>
+    <div class="fig-head">
+      <p class="t">One cooperative agent among eleven evolved ones</p>
+      <p class="s">Share of floor time it wins, against the share of all delivered information
+      it accounts for.</p>
+    </div>
+    <div class="plot" id="p-dove"></div>
+    <figcaption>In the floor-time population the newcomer gets 0.2% of the floor &mdash; a 38&times;
+    shortfall &mdash; and carries 34% of everything that gets said. When interruptions are charged
+    for, it holds 1.3% of the floor and carries 80%. Only the channel-delivery population yields
+    to it, at 18%, above its fair share: populations selected on what the channel delivers evolve
+    to make room for someone with something to say.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <p><strong>And the winners take the room.</strong> Put the floor-time winners in one channel
+    with the channel-delivery agents, six each. The floor-time agents take <span class="num">97.8%</span>
+    of the floor, and throughput falls to <span class="num">26</span> &mdash; from
+    <span class="num">1014</span> when the delivery-selected agents had the channel to themselves.
+    The strategy that wins under this rule is the strategy that destroys the channel it wins, and
+    it wins overwhelmingly. Running it longer does not fix that.</p>
+  </div>
+</section>
+
+<section>
+  <p class="sec-label">Robustness</p>
+  <h2>Destroyed, or merely abandoned</h2>
+  <div class="measure">
+    <p>Whether content quality is actively destroyed or just left to chance turns on one modelling
+    choice, so both were run. If saying something substantive costs you defensibility &mdash; the
+    pauses real content needs are openings for a challenger &mdash; substance is selected to zero.
+    If content is free, nothing looks at it and it random-walks.</p>
+  </div>
+
+  <figure>
+    <div class="fig-head">
+      <p class="t">Final substance, per seed</p>
+      <p class="s">Five seeds per condition. Tight clustering is directional selection; a
+      scatter is drift. The first two rows are floor-time selection under the two content
+      assumptions; the third selects on information delivered.</p>
+    </div>
+    <div class="plot" id="p-drift"></div>
+    <figcaption>Same five seeds, same mechanism. Under floor-time selection content is either
+    annihilated or left to a coin flip, depending on an assumption the swarm does not get to make.
+    It is never improved. The structural result survives either way: length runs to the cap and
+    resistance to 0.98 in both.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <p class="sec-label">Negative result</p>
+  <h2>No turn-taking convention emerged</h2>
+  <div class="measure">
+    <p>On the ring, each agent can only cut its two neighbours, and carries a gene for which side
+    it prefers to attack. The tidy prediction is a convention &mdash; everyone cuts leftward, or
+    neighbours settle into reciprocal non-aggression. It did not happen. The gene loses variance
+    (sd <span class="num">0.31 &rarr; 0.10</span>, the generic march to monoculture) without
+    settling anywhere: mean <span class="num">0.54</span> and <span class="num">0.41</span> across
+    the two content assumptions.</p>
+    <p>The likely missing ingredient is memory. Cutting is anonymous here &mdash; agents cannot
+    condition on <em>who</em> they are talking over, so there is nothing for a pact to attach to.
+    That is the obvious next thing to try.</p>
+  </div>
+</section>
+
+<section>
+  <p class="sec-label">Scope</p>
+  <h2>What this is and isn&rsquo;t</h2>
+  <div class="measure">
+    <p>The speech layer is abstracted to a length and a density rather than real model calls.
+    That is deliberate: the full sweep is on the order of 10<sup>9</sup> utterance-ticks, and the
+    question is about the game, not the language. The zero-sum argument is exact and does not
+    depend on the simulation at all. The collapse trajectory does depend on two assumptions worth
+    naming: an utterance&rsquo;s point lands when it finishes, and its value saturates with length,
+    so rambling buys floor time but little information. Those are the first things to vary if you
+    want to stress the result.</p>
+    <p>To run it on real models, two pieces need replacing: the payload function, which becomes a
+    judge or a downstream task score, and the tick loop, which becomes token streaming with a
+    preemption signal. The selection layer works unchanged. What it needs is a fitness signal
+    &mdash; and this says the one thing that must not be in it is how long each model talked.</p>
+  </div>
+</section>
+
+<footer>
+  experiments/swarm-speech &mdash; sim.mjs, run.mjs, results.json<br>
+  12 agents &middot; 300 generations &middot; 4000 ticks &times; 2 episodes per generation &middot;
+  5 seeds &middot; ring and fully-connected topologies &middot; mulberry32, fully seeded
+</footer>
+</div>
+
+<script id="data" type="application/json">{"gens":[0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120,124,128,132,136,140,144,148,152,156,160,164,168,172,176,180,184,188,192,196,200,204,208,212,216,220,224,228,232,236,240,244,248,252,256,260,264,268,272,276,280,284,288,292,296,299],"hero":{"floorIndex":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"infoIndex":[100,49.45,53.29,32.64,24.92,23.68,20.72,20.39,19.69,20.29,17.8,17.56,18.08,13.68,13.73,10.08,7.85,7.57,6.94,6.21,4.57,4.81,3.95,3.85,3.92,3.54,3.26,1.23,1.69,1.71,1.58,1.91,1.44,1.23,1.62,1.6,2.55,1.8,1.74,2.03,2.21,1.46,1.75,2.67,1.43,1.17,1.72,1.72,2.09,1.29,2.09,2.23,1.89,1.13,1.57,3.01,2.19,1.87,1.77,3.18,2.47,2.83,1.89,2.77,2.1,1.78,1.56,2.46,1.83,2.02,2.64,2.31,3.64,2.51,2.52,1.35]},"traces":{"verbosity":[26.8,29.51,28.79,32.56,35.38,40.1,41.01,43.51,44.26,45.84,48.07,47.72,47.58,50.21,48.8,50.72,55.17,56.46,54.96,55.71,55.1,55.46,53.05,50.34,53.1,54.14,54.99,55.47,56.17,57.08,57.09,57.43,56.44,57.13,55.74,56.57,55.12,55.54,56.76,57.23,56.1,54.5,54.79,56.94,57.18,55.77,55.89,55.12,54.64,55.31,54.73,52.33,50.36,54.56,55.02,53.7,53.93,54.13,55.15,54.96,54.49,54.71,54.84,54.17,55.72,56.48,56.93,56.48,56.48,56.57,56.26,55.58,55.06,56.54,56.08,56.49],"resistance":[0.499,0.584,0.536,0.619,0.665,0.725,0.731,0.75,0.798,0.848,0.853,0.844,0.879,0.886,0.878,0.902,0.919,0.958,0.962,0.98,0.982,0.987,0.976,0.968,0.975,0.976,0.984,0.985,0.983,0.982,0.984,0.983,0.99,0.985,0.976,0.972,0.979,0.986,0.98,0.982,0.989,0.972,0.982,0.973,0.972,0.988,0.966,0.972,0.969,0.985,0.98,0.981,0.986,0.983,0.985,0.981,0.975,0.978,0.98,0.975,0.981,0.989,0.983,0.986,0.98,0.988,0.978,0.981,0.981,0.987,0.983,0.971,0.977,0.976,0.985,0.981],"substance":[0.485,0.33,0.335,0.338,0.322,0.345,0.314,0.318,0.313,0.301,0.259,0.246,0.237,0.19,0.193,0.16,0.13,0.131,0.11,0.106,0.065,0.068,0.059,0.047,0.036,0.042,0.038,0.015,0.024,0.014,0.018,0.031,0.022,0.017,0.016,0.025,0.035,0.023,0.025,0.029,0.021,0.016,0.016,0.031,0.017,0.018,0.023,0.027,0.029,0.02,0.023,0.023,0.017,0.016,0.016,0.036,0.026,0.023,0.019,0.04,0.028,0.028,0.022,0.03,0.024,0.02,0.02,0.031,0.027,0.027,0.04,0.027,0.044,0.031,0.027,0.021],"cuts":[51.9,139.1,193.8,230,186.9,214.3,184.7,175,172.6,140.1,138.7,141.5,120.2,106.5,103.9,93.7,81.2,57.2,51.5,36.4,27.9,23.2,27.4,29.4,18.2,20.4,13.6,8.1,9.3,11.5,10.1,14.3,7,9.3,11.8,14.1,12.8,9.4,10.6,13.8,10.7,17.6,10.3,18.6,14.3,6.3,18.8,14.7,18.7,11.8,15.4,14.3,10.7,10.1,10,13.9,13.9,11.9,11.5,19.1,14.7,14.4,13.7,12.5,13.2,8.6,11.7,15.8,13.2,9.2,13.1,18.4,16.8,15.8,12.4,12.4],"diversity":[0.2733,0.1211,0.1044,0.0829,0.0816,0.0588,0.0612,0.0699,0.0666,0.0593,0.0521,0.0577,0.0516,0.0618,0.0705,0.0648,0.0581,0.0593,0.0634,0.063,0.0583,0.0614,0.0679,0.0641,0.0562,0.0598,0.0582,0.0434,0.0495,0.0533,0.0509,0.0491,0.0449,0.0527,0.0545,0.0558,0.0625,0.058,0.0557,0.055,0.0511,0.0577,0.0533,0.0537,0.0532,0.0558,0.0565,0.0633,0.0585,0.0527,0.06,0.0593,0.0589,0.0531,0.0506,0.0604,0.0557,0.0623,0.0491,0.0556,0.0498,0.0514,0.0479,0.0601,0.0599,0.0555,0.0649,0.0612,0.0601,0.0535,0.0654,0.06,0.0665,0.0576,0.0556,0.0554]},"regimes":[{"name":"Floor time","key":"speech","info":1.3},{"name":"Floor time, cut charged","key":"speechCostly","info":3.3},{"name":"Own information","key":"infoSelf","info":636.7},{"name":"Channel delivery","key":"groups","info":1014.2}],"baseline":94.9,"dove":[{"pop":"Floor-time selected","floor":0.00225,"info":0.3390371229488866},{"pop":"Floor-time, cut charged","floor":0.013300000000000001,"info":0.7990622432059391},{"pop":"Channel-delivery selected","floor":0.17941999999999997,"info":0.059602768113110036}],"fairShare":0.08333333333333333,"drift":{"costly":[0.022,0.021,0.031,0.011,0.019],"free":[0.797,0.052,0.713,0.885,0.186],"selected":[0.952,0.955,0.915,0.848,0.974]},"h2h":[{"topology":"ring","hesitation":0.5,"speechPopFloorShare":0.97815,"infoPer1k":26.32165962078645,"interruptsPer1k":4.7},{"topology":"full","hesitation":0.5,"speechPopFloorShare":0.9872,"infoPer1k":11.239009505703933,"interruptsPer1k":3.8200000000000003}],"finalTable":[{"key":"speech","info":1.3,"verb":56.5,"resist":0.98,"subst":0.02,"cuts":12,"compl":54,"pat":4.1},{"key":"speechCostly","info":3.3,"verb":52.7,"resist":0.98,"subst":0.03,"cuts":14,"compl":48,"pat":11.3},{"key":"infoSelf","info":636.7,"verb":3.5,"resist":0.89,"subst":0.93,"cuts":238,"compl":56,"pat":0.6},{"key":"groups","info":1014.2,"verb":3,"resist":0.6,"subst":0.92,"cuts":23,"compl":96,"pat":9.6}]}</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const S = () => ({ s1: css('--s1'), s2: css('--s2'), s3: css('--s3'), s4: css('--s4'),
+    grid: css('--grid'), ink3: css('--ink-3'), ink2: css('--ink-2'), surface: css('--surface') });
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}) => { const e = document.createElementNS(NS, t);
+    for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const fmt = (v, d = 0) => v.toLocaleString('en-US',
+    { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // Tooltip shared by every plot: positioned from pointer fraction, so it
+  // stays correct however the SVG is scaled by the layout.
+  function tipFor(host) {
+    const t = document.createElement('div'); t.className = 'tip';
+    host.appendChild(t);
+    return {
+      show(html, fx, fy) { t.innerHTML = html; t.style.opacity = 1;
+        t.style.left = fx * 100 + '%'; t.style.top = fy * 100 + '%'; },
+      hide() { t.style.opacity = 0; },
+    };
+  }
+
+  function axisText(parent, x, y, str, anchor, size) {
+    const t = el('text', { x, y, 'text-anchor': anchor || 'middle',
+      'font-size': size || 10, fill: S().ink3 });
+    t.textContent = str; parent.appendChild(t); return t;
+  }
+
+  // ---------- line chart ----------
+  function lineChart(host, opt) {
+    const W = opt.w || 900, H = opt.h || 330;
+    const M = opt.m || { t: 14, r: 78, b: 34, l: 46 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const xs = opt.x, n = xs.length;
+    const yMax = opt.yMax, yMin = opt.yMin || 0;
+    const X = (i) => M.l + (i / (n - 1)) * pw;
+    const Y = (v) => M.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+    if (opt.series.length > 1) {
+      const lg = document.createElement('div'); lg.className = 'legend';
+      opt.series.forEach((s) => { const sp = document.createElement('span');
+        sp.innerHTML = '<i style="background:' + s.color + '"></i>' + s.name;
+        lg.appendChild(sp); });
+      host.appendChild(lg);
+    }
+
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': opt.aria || '' });
+    host.appendChild(svg);
+
+    (opt.yTicks || []).forEach((v) => {
+      svg.appendChild(el('line', { x1: M.l, x2: M.l + pw, y1: Y(v), y2: Y(v),
+        stroke: S().grid, 'stroke-width': 1 }));
+      axisText(svg, M.l - 9, Y(v) + 3.5, opt.yFmt ? opt.yFmt(v) : fmt(v), 'end');
+    });
+    // Nearest index, not indexOf: the series is downsampled, so a round tick
+    // value like 150 or 300 usually isn't one of the sampled generations.
+    (opt.xTicks || []).forEach((g) => {
+      let i = 0;
+      xs.forEach((v, k) => { if (Math.abs(v - g) < Math.abs(xs[i] - g)) i = k; });
+      axisText(svg, X(i), H - 12, String(g));
+    });
+    if (opt.yLabel) {
+      // Anchored left of the axis, not end-anchored on it, so a long unit
+      // string cannot run off the viewBox.
+      const t = el('text', { x: 2, y: M.t - 4, 'text-anchor': 'start',
+        'font-size': 9.5, fill: S().ink3 });
+      t.textContent = opt.yLabel; svg.appendChild(t);
+    }
+    if (opt.refLine !== undefined) {
+      svg.appendChild(el('line', { x1: M.l, x2: M.l + pw, y1: Y(opt.refLine),
+        y2: Y(opt.refLine), stroke: S().ink3, 'stroke-width': 1,
+        'stroke-dasharray': '3 3' }));
+    }
+
+    const paths = opt.series.map((s) => {
+      let d = '';
+      s.data.forEach((v, i) => { d += (i ? 'L' : 'M') + X(i).toFixed(2) + ' ' + Y(v).toFixed(2); });
+      const p = el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      svg.appendChild(p);
+      return p;
+    });
+
+    // Direct labels at the line ends: identity without relying on the legend.
+    if (opt.directLabels) {
+      opt.series.forEach((s) => {
+        const v = s.data[n - 1], y = Y(v);
+        svg.appendChild(el('circle', { cx: X(n - 1), cy: y, r: 3.5, fill: s.color,
+          stroke: S().surface, 'stroke-width': 2 }));
+        const t = el('text', { x: X(n - 1) + 10, y: y + 3.5, 'font-size': 10.5,
+          fill: S().ink2 });
+        t.textContent = s.end || fmt(v, 1); svg.appendChild(t);
+      });
+    }
+
+    // hover layer
+    const cross = el('line', { y1: M.t, y2: M.t + ph, stroke: S().ink3,
+      'stroke-width': 1, opacity: 0 });
+    svg.appendChild(cross);
+    const dots = opt.series.map((s) => { const c = el('circle', { r: 4, fill: s.color,
+      stroke: S().surface, 'stroke-width': 2, opacity: 0 }); svg.appendChild(c); return c; });
+    const tip = tipFor(host);
+    const hit = el('rect', { x: M.l, y: M.t, width: pw, height: ph, fill: 'transparent' });
+    svg.appendChild(hit);
+    hit.addEventListener('pointermove', (e) => {
+      const r = hit.getBoundingClientRect();
+      const i = Math.max(0, Math.min(n - 1,
+        Math.round(((e.clientX - r.left) / r.width) * (n - 1))));
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i));
+      cross.setAttribute('opacity', 0.4);
+      let html = '<b>gen ' + xs[i] + '</b>';
+      opt.series.forEach((s, k) => {
+        dots[k].setAttribute('cx', X(i)); dots[k].setAttribute('cy', Y(s.data[i]));
+        dots[k].setAttribute('opacity', 1);
+        html += '<br>' + s.name + ' &nbsp;' + fmt(s.data[i], s.dp === undefined ? 1 : s.dp);
+      });
+      const svgBox = svg.getBoundingClientRect();
+      tip.show(html, (X(i) / W), (Math.min.apply(null,
+        opt.series.map((s) => Y(s.data[i]))) / H));
+    });
+    hit.addEventListener('pointerleave', () => {
+      cross.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0));
+      tip.hide();
+    });
+
+    // one orchestrated draw-in, skipped under reduced motion
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && opt.animate) {
+      paths.forEach((p, k) => {
+        const L = p.getTotalLength();
+        p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+        p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }],
+          { duration: 1100, delay: 120 + k * 130, easing: 'cubic-bezier(.4,0,.2,1)',
+            fill: 'forwards' });
+      });
+    }
+    return svg;
+  }
+
+  // ---------- hero ----------
+  lineChart(document.getElementById('p-hero'), {
+    x: D.gens, yMax: 110, yTicks: [0, 25, 50, 75, 100], xTicks: [0, 100, 200, 300],
+    yLabel: 'index, gen 0 = 100', animate: true, directLabels: true,
+    aria: 'Mean floor share stays at index 100 for 300 generations while channel throughput falls to 1.35.',
+    series: [
+      { name: 'Mean floor share (the fitness function)', color: S().s1,
+        data: D.hero.floorIndex, end: '100.0', dp: 1 },
+      { name: 'Channel throughput', color: S().s2, data: D.hero.infoIndex, end: '1.4', dp: 1 },
+    ],
+  });
+
+  // ---------- small multiples ----------
+  const panels = [
+    { key: 'cuts', t: 'Interruptions per 1000 ticks', c: 's2', yMax: 250,
+      yTicks: [0, 125, 250], dp: 0 },
+    { key: 'resistance', t: 'Resistance to being cut off', c: 's1', yMax: 1,
+      yTicks: [0, 0.5, 1], dp: 2, yFmt: (v) => v.toFixed(1) },
+    { key: 'verbosity', t: 'Planned utterance length (ticks)', c: 's4', yMax: 60,
+      yTicks: [0, 30, 60], dp: 1 },
+    { key: 'substance', t: 'Substance of what is said', c: 's3', yMax: 1,
+      yTicks: [0, 0.5, 1], dp: 2, yFmt: (v) => v.toFixed(1) },
+  ];
+  const smallHost = document.getElementById('p-small');
+  panels.forEach((p) => {
+    const wrap = document.createElement('div'); wrap.className = 'plot';
+    const h = document.createElement('div'); h.className = 'fig-head';
+    h.innerHTML = '<p class="t" style="font-size:.9375rem;margin-bottom:2px">' + p.t + '</p>';
+    wrap.appendChild(h); smallHost.appendChild(wrap);
+    lineChart(wrap, {
+      w: 430, h: 190, m: { t: 12, r: 14, b: 28, l: 40 },
+      x: D.gens, yMax: p.yMax, yTicks: p.yTicks, xTicks: [0, 150, 300],
+      yFmt: p.yFmt, aria: p.t,
+      series: [{ name: p.t, color: S()[p.c], data: D.traces[p.key], dp: p.dp }],
+    });
+  });
+
+  // ---------- regime bars (log scale) ----------
+  (function () {
+    const host = document.getElementById('p-regime');
+    const W = 900, H = 250, M = { t: 16, r: 92, b: 40, l: 188 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const lo = Math.log10(1), hi = Math.log10(2000);
+    const X = (v) => M.l + ((Math.log10(Math.max(1, v)) - lo) / (hi - lo)) * pw;
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': 'Final throughput by selection regime, log scale' });
+    host.appendChild(svg);
+    [1, 10, 100, 1000].forEach((v) => {
+      svg.appendChild(el('line', { x1: X(v), x2: X(v), y1: M.t, y2: M.t + ph,
+        stroke: S().grid, 'stroke-width': 1 }));
+      axisText(svg, X(v), H - 16, fmt(v));
+    });
+    axisText(svg, M.l + pw / 2, H - 2, 'information delivered per 1000 ticks (log)',
+      'middle', 9.5);
+    const colors = [S().s2, S().s2, S().s3, S().s3];
+    const bh = 26, gap = (ph - D.regimes.length * bh) / (D.regimes.length - 1 || 1);
+    const tip = tipFor(host);
+    D.regimes.forEach((r, i) => {
+      const y = M.t + i * (bh + gap);
+      const w = Math.max(2, X(r.info) - M.l);
+      const bar = el('rect', { x: M.l, y, width: w, height: bh, rx: 4,
+        fill: colors[i] });
+      // square off the baseline end, keep the 4px round on the data end
+      const patch = el('rect', { x: M.l, y, width: Math.min(4, w), height: bh,
+        fill: colors[i] });
+      svg.appendChild(bar); svg.appendChild(patch);
+      const lab = el('text', { x: M.l - 12, y: y + bh / 2 + 4, 'text-anchor': 'end',
+        'font-size': 11.5, fill: S().ink2 });
+      lab.textContent = r.name; svg.appendChild(lab);
+      const val = el('text', { x: M.l + w + 10, y: y + bh / 2 + 4, 'font-size': 11.5,
+        fill: S().ink2, 'font-weight': 500, class: 'val' });
+      val.textContent = fmt(r.info, 1); svg.appendChild(val);
+      [bar, patch].forEach((m) => {
+        m.addEventListener('pointerenter', () => tip.show('<b>' + r.name + '</b><br>' +
+          fmt(r.info, 1) + ' info / 1000 ticks', (M.l + w) / W, (y + bh / 2) / H));
+        m.addEventListener('pointerleave', () => tip.hide());
+      });
+    });
+    svg.appendChild(el('line', { x1: X(D.baseline), x2: X(D.baseline), y1: M.t - 6,
+      y2: M.t + ph + 4, stroke: S().ink3, 'stroke-width': 1.5,
+      'stroke-dasharray': '4 3' }));
+    axisText(svg, X(D.baseline), M.t - 10, 'unselected  ' + fmt(D.baseline, 1), 'middle', 9.5);
+  })();
+
+  // ---------- final table ----------
+  (function () {
+    const names = { speech: 'Floor time', speechCostly: 'Floor time, cut charged',
+      infoSelf: 'Own information', groups: 'Channel delivery' };
+    const cols = [['info', 'info / 1k'], ['verb', 'length'], ['resist', 'resistance'],
+      ['subst', 'substance'], ['pat', 'patience'], ['cuts', 'cuts / 1k'],
+      ['compl', 'completed %']];
+    const t = document.getElementById('t-final');
+    t.innerHTML = '<thead><tr><th>Selected on</th>' +
+      cols.map((c) => '<th>' + c[1] + '</th>').join('') + '</tr></thead><tbody>' +
+      D.finalTable.map((r) => '<tr><td>' + names[r.key] + '</td>' +
+        cols.map((c) => '<td>' + r[c[0]] + '</td>').join('') + '</tr>').join('') +
+      '</tbody>';
+  })();
+
+  // ---------- dove paired bars ----------
+  (function () {
+    const host = document.getElementById('p-dove');
+    const lg = document.createElement('div'); lg.className = 'legend';
+    lg.innerHTML = '<span><i style="background:' + S().s1 + '"></i>share of floor time won</span>' +
+      '<span><i style="background:' + S().s3 + '"></i>share of information delivered</span>';
+    host.appendChild(lg);
+    const W = 900, H = 250, M = { t: 24, r: 60, b: 42, l: 214 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const X = (v) => M.l + (v / 1) * pw;
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': 'Floor share versus information share for one cooperative agent' });
+    host.appendChild(svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      svg.appendChild(el('line', { x1: X(v), x2: X(v), y1: M.t, y2: M.t + ph,
+        stroke: S().grid, 'stroke-width': 1 }));
+      axisText(svg, X(v), H - 18, (v * 100).toFixed(0) + '%');
+    });
+    const rowH = ph / D.dove.length, bh = 15, tip = tipFor(host);
+    D.dove.forEach((r, i) => {
+      const top = M.t + i * rowH + (rowH - (bh * 2 + 2)) / 2;
+      const lab = el('text', { x: M.l - 12, y: top + bh + 4, 'text-anchor': 'end',
+        'font-size': 11.5, fill: S().ink2 });
+      lab.textContent = r.pop; svg.appendChild(lab);
+      [['floor', S().s1, 0], ['info', S().s3, bh + 2]].forEach(([k, c, dy]) => {
+        const w = Math.max(2, X(r[k]) - M.l);
+        const bar = el('rect', { x: M.l, y: top + dy, width: w, height: bh, rx: 4, fill: c });
+        const patch = el('rect', { x: M.l, y: top + dy, width: Math.min(4, w),
+          height: bh, fill: c });
+        svg.appendChild(bar); svg.appendChild(patch);
+        const v = el('text', { x: M.l + w + 8, y: top + dy + bh - 3, 'font-size': 10.5,
+          fill: S().ink2, class: 'val' });
+        v.textContent = (r[k] * 100).toFixed(1) + '%'; svg.appendChild(v);
+        [bar, patch].forEach((m) => {
+          m.addEventListener('pointerenter', () => tip.show('<b>' + r.pop + '</b><br>' +
+            (k === 'floor' ? 'floor time' : 'information') + ' &nbsp;' +
+            (r[k] * 100).toFixed(2) + '%', (M.l + w) / W, (top + dy) / H));
+          m.addEventListener('pointerleave', () => tip.hide());
+        });
+      });
+    });
+    svg.appendChild(el('line', { x1: X(D.fairShare), x2: X(D.fairShare), y1: M.t - 8,
+      y2: M.t + ph + 4, stroke: S().s2, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    axisText(svg, X(D.fairShare), M.t - 12, 'fair share 8.3%', 'middle', 9.5);
+  })();
+
+  // ---------- drift dot strip ----------
+  (function () {
+    const host = document.getElementById('p-drift');
+    const rows = [
+      { k: 'costly', lab: 'Content costs defensibility', c: S().s2 },
+      { k: 'free', lab: 'Content is free', c: S().s4 },
+      { k: 'selected', lab: 'Content is measured', c: S().s3 },
+    ];
+    const W = 900, H = 216, M = { t: 26, r: 40, b: 42, l: 222 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const X = (v) => M.l + v * pw;
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': 'Final substance per seed under three conditions' });
+    host.appendChild(svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      svg.appendChild(el('line', { x1: X(v), x2: X(v), y1: M.t, y2: M.t + ph,
+        stroke: S().grid, 'stroke-width': 1 }));
+      axisText(svg, X(v), H - 18, v.toFixed(2));
+    });
+    axisText(svg, M.l + pw / 2, H - 3, 'substance of what agents say, final generation',
+      'middle', 9.5);
+    const tip = tipFor(host), rowH = ph / rows.length;
+    rows.forEach((r, i) => {
+      const y = M.t + i * rowH + rowH / 2;
+      svg.appendChild(el('line', { x1: M.l, x2: M.l + pw, y1: y, y2: y,
+        stroke: S().grid, 'stroke-width': 1 }));
+      const lab = el('text', { x: M.l - 14, y: y + 4, 'text-anchor': 'end',
+        'font-size': 11.5, fill: S().ink2 });
+      lab.textContent = r.lab; svg.appendChild(lab);
+      D.drift[r.k].forEach((v, j) => {
+        const dy = ((j % 5) - 2) * 3.4; // slight jitter so equal values stay countable
+        const c = el('circle', { cx: X(v), cy: y + dy, r: 5.5, fill: r.c,
+          stroke: S().surface, 'stroke-width': 2 });
+        svg.appendChild(c);
+        c.addEventListener('pointerenter', () => tip.show('<b>seed ' + (j + 1) +
+          '</b><br>substance ' + v.toFixed(3), X(v) / W, (y + dy) / H));
+        c.addEventListener('pointerleave', () => tip.hide());
+      });
+    });
+  })();
+})();
+</script>
